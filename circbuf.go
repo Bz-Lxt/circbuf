@@ -10,12 +10,11 @@ var ErrInvalidCap = errors.New("circbuf: invalid cap")
 
 // Buf is a fixed-capacity ring of strings.
 type Buf struct {
-	mu      sync.Mutex
-	data    []string
-	head    int
-	n       int
-	capn    int
-	scratch []string
+	mu   sync.Mutex
+	data []string
+	head int
+	n    int
+	capn int
 }
 
 // New creates a ring with the given capacity.
@@ -42,19 +41,17 @@ func (b *Buf) Push(v string) {
 	b.head = (b.head + 1) % b.capn
 }
 
-// Snapshot returns a copy from oldest to newest.
+// Snapshot returns a copy from oldest to newest. The returned slice is
+// independent of the buffer and of any other Snapshot result; callers may
+// mutate it freely.
 func (b *Buf) Snapshot() []string {
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if cap(b.scratch) < b.n {
-		b.scratch = make([]string, b.n)
-	} else {
-		b.scratch = b.scratch[:b.n]
-	}
+	out := make([]string, b.n)
 	for i := 0; i < b.n; i++ {
-		b.scratch[i] = b.data[(b.head+i)%b.capn]
+		out[i] = b.data[(b.head+i)%b.capn]
 	}
-	return b.scratch
+	return out
 }
 
 // Clear drops all items; capacity stays the same.
