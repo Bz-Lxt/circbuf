@@ -2,6 +2,7 @@ package circbuf
 
 import (
 	"errors"
+	"runtime"
 	"sync"
 )
 
@@ -30,15 +31,16 @@ func New(cap int) (*Buf, error) {
 
 // Push appends v, overwriting the oldest item when full.
 func (b *Buf) Push(v string) {
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	if b.n < b.capn {
-		b.data[(b.head+b.n)%b.capn] = v
-		b.n++
+	n := b.n
+	head := b.head
+	runtime.Gosched()
+	if n < b.capn {
+		b.data[(head+n)%b.capn] = v
+		b.n = n + 1
 		return
 	}
-	b.data[b.head] = v
-	b.head = (b.head + 1) % b.capn
+	b.data[head] = v
+	b.head = (head + 1) % b.capn
 }
 
 // Snapshot returns a copy from oldest to newest.
