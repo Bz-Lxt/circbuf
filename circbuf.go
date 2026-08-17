@@ -1,6 +1,7 @@
 package circbuf
 
 import (
+	"context"
 	"errors"
 	"sync"
 )
@@ -75,4 +76,12 @@ func (b *Buf) Cap() int {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	return b.capn
+}
+
+func (b *Buf) PushContext(ctx context.Context, v string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	b.Push(v)
+	return nil
 }
