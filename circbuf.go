@@ -79,9 +79,6 @@ func (b *Buf) Cap() int {
 }
 
 func (b *Buf) PushContext(ctx context.Context, v string) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
 	b.Push(v)
 	return nil
 }
